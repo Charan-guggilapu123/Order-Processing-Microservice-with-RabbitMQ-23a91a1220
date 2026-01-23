@@ -1,0 +1,94 @@
+openapi: 3.0.0
+info:
+  title: Order Processing Microservice API
+  version: 1.0.0
+  description: API for creating and tracking orders in the Event-Driven Order Processing System.
+
+paths:
+  /orders:
+    post:
+      summary: Create a new order
+      description: |
+        Accepts an order payload, generates an Order ID, and publishes an OrderCreated event for asynchronous processing.
+      operationId: createOrder
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                userId:
+                  type: string
+                  format: uuid
+                  example: "123e4567-e89b-12d3-a456-426614174000"
+                items:
+                  type: array
+                  items:
+                    type: object
+                    properties:
+                      productId:
+                        type: string
+                        example: "prod-001"
+                      quantity:
+                        type: integer
+                        minimum: 1
+                        example: 2
+                totalAmount:
+                  type: number
+                  example: 99.99
+                currency:
+                  type: string
+                  default: "USD"
+      responses:
+        '202':
+          description: Order Accepted
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  message:
+                    type: string
+                    example: "Order received and being processed"
+                  orderId:
+                    type: string
+                    format: uuid
+                  status:
+                    type: string
+                    example: "ACCEPTED"
+        '400':
+          description: Invalid Request (Validation Failed)
+        '503':
+          description: Service Unavailable (RabbitMQ connection issue)
+
+  /orders/{orderId}/status:
+    get:
+      summary: Get Order Status
+      description: Returns the current processing status of an order.
+      operationId: getOrderStatus
+      parameters:
+        - in: path
+          name: orderId
+          schema:
+            type: string
+            format: uuid
+          required: true
+          description: The UUID of the order
+      responses:
+        '200':
+          description: Order Status
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  orderId:
+                    type: string
+                    format: uuid
+                  status:
+                    type: string
+                    enum: [PENDING, PROCESSED, FAILED]
+                    example: "PROCESSED"
+        '404':
+          description: Order Not Found

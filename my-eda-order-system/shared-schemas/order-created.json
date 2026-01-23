@@ -1,0 +1,24 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "OrderCreated",
+  "type": "object",
+  "properties": {
+    "orderId": { "type": "string", "format": "uuid" },
+    "userId": { "type": "string", "format": "uuid" },
+    "items": { 
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "productId": { "type": "string" },
+          "quantity": { "type": "integer", "minimum": 1 }
+        },
+        "required": ["productId", "quantity"]
+      }
+    },
+    "totalAmount": { "type": "number", "exclusiveMinimum": 0 },
+    "currency": { "type": "string", "default": "USD" },
+    "timestamp": { "type": "string", "format": "date-time" }
+  },
+  "required": ["orderId", "userId", "items", "totalAmount"]
+}
